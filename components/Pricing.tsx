@@ -129,7 +129,7 @@ const pricingData: Record<
       {
         title: "PROFESSIONAL",
         oldPrice: "£379",
-        price: "£299",
+        price: "£320",
         save: "Save 21%",
         badge: "ECONOMICAL",
         features: createFeatures("the United Kingdom")[0],
