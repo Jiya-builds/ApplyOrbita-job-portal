@@ -1,11 +1,11 @@
+
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Footer() {
   return (
     <footer className="bg-[#0F2D6B] text-white">
-
       <div className="max-w-[1280px] mx-auto px-6 py-16">
-
         <div className="grid md:grid-cols-4 gap-12">
 
           {/* Company */}
@@ -31,23 +31,10 @@ export default function Footer() {
             </h3>
 
             <ul className="space-y-3 text-gray-300">
-
-              <li className="hover:text-orange-400 cursor-pointer">
-                About
-              </li>
-
-              <li className="hover:text-orange-400 cursor-pointer">
-                Services
-              </li>
-
-              <li className="hover:text-orange-400 cursor-pointer">
-                Careers
-              </li>
-
-              <li className="hover:text-orange-400 cursor-pointer">
-                Contact
-              </li>
-
+              <li><Link href="/about" className="hover:text-orange-400">About</Link></li>
+              <li><Link href="/services" className="hover:text-orange-400">Services</Link></li>
+              <li><Link href="/careers" className="hover:text-orange-400">Careers</Link></li>
+              <li><Link href="/contact" className="hover:text-orange-400">Contact</Link></li>
             </ul>
           </div>
 
@@ -58,13 +45,16 @@ export default function Footer() {
             </h3>
 
             <ul className="space-y-3 text-gray-300">
-
-              <li className="hover:text-orange-400 cursor-pointer">
-                Privacy Policy
+              <li>
+                <Link href="/privacy" className="hover:text-orange-400 transition">
+                  Privacy Policy
+                </Link>
               </li>
 
-              <li className="hover:text-orange-400 cursor-pointer">
-                Terms & Conditions
+              <li>
+                <Link href="/terms" className="hover:text-orange-400 transition">
+                  Terms & Conditions
+                </Link>
               </li>
 
               <li className="hover:text-orange-400 cursor-pointer">
@@ -74,13 +64,11 @@ export default function Footer() {
               <li className="hover:text-orange-400 cursor-pointer">
                 FAQs
               </li>
-
             </ul>
           </div>
 
           {/* Contact */}
           <div>
-
             <h3 className="text-xl font-semibold mb-5">
               Contact
             </h3>
@@ -94,21 +82,15 @@ export default function Footer() {
             </p>
 
             <div className="flex gap-4 mt-8">
-
-              <div className="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center cursor-pointer hover:scale-110 transition">
-                F
-              </div>
-
-              <div className="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center cursor-pointer hover:scale-110 transition">
-                L
-              </div>
-
-              <div className="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center cursor-pointer hover:scale-110 transition">
-                I
-              </div>
-
+              {["F", "L", "I"].map((item) => (
+                <div
+                  key={item}
+                  className="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center cursor-pointer hover:scale-110 transition"
+                >
+                  {item}
+                </div>
+              ))}
             </div>
-
           </div>
 
         </div>
@@ -116,9 +98,7 @@ export default function Footer() {
         <div className="border-t border-gray-700 mt-14 pt-8 text-center text-gray-400">
           © 2026 ApplyOrbitA. All Rights Reserved.
         </div>
-
       </div>
-
     </footer>
   );
 }
