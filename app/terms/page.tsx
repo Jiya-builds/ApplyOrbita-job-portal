@@ -1,7 +1,8 @@
 
 export const metadata = {
   title: "Terms & Conditions | ApplyOrbitA",
-  description: "Read the terms and conditions for using ApplyOrbitA's job and internship platform.",
+  description:
+    "Read the terms and conditions for using ApplyOrbitA's job and internship platform.",
 };
 
 const sections = [
@@ -151,7 +152,7 @@ export default function TermsPage() {
           </p>
 
           <a
-            href="mailto:applyorbita@gmail.com"
+            href="/contact"
             className="inline-block bg-orange-500 hover:bg-orange-600 text-white font-semibold px-8 py-4 rounded-xl transition"
           >
             Contact Us →

@@ -1,7 +1,8 @@
 
 export const metadata = {
   title: "Privacy Policy | ApplyOrbitA",
-  description: "Learn how ApplyOrbitA handles personal information, resumes, and job application data.",
+  description:
+    "Learn how ApplyOrbitA handles personal information, resumes, and job application data.",
 };
 
 const sections = [
@@ -23,7 +24,7 @@ const sections = [
   {
     title: "4. Information Sharing",
     content:
-      "We do not treat personal information as publicly available. Information may be shared with relevant parties when necessary to provide requested services, comply with applicable laws, or protect the rights and security of the platform and its users.",
+      "Personal information may be shared with relevant parties when necessary to provide requested services, comply with applicable laws, or protect the rights and security of the platform and its users.",
   },
   {
     title: "5. Data Storage and Security",
@@ -138,7 +139,7 @@ export default function PrivacyPolicy() {
           </p>
 
           <a
-            href="mailto:applyorbita@gmail.com"
+            href="/contact"
             className="inline-block bg-orange-500 hover:bg-orange-600 text-white font-semibold px-8 py-4 rounded-xl transition"
           >
             Contact Us →
