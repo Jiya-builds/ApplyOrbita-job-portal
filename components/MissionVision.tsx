@@ -1,6 +1,42 @@
+
+"use client";
+
 import { Target, Eye } from "lucide-react";
+import { useEffect, useState } from "react";
+
+type WebsiteContent = {
+  mission?: string;
+  vision?: string;
+};
 
 export default function MissionVision() {
+  const [content, setContent] = useState<WebsiteContent>({
+    mission:
+      "To connect talented students and professionals with trusted companies by providing internships, jobs, career guidance and opportunities that help them grow.",
+    vision:
+      "To become India's most trusted platform for internships, jobs and career development by helping millions build successful futures.",
+  });
+
+  useEffect(() => {
+    async function loadContent() {
+      try {
+        const response = await fetch("/api/website-content/public");
+        const data = await response.json();
+
+        if (data.success && data.content) {
+          setContent((previous) => ({
+            ...previous,
+            ...data.content,
+          }));
+        }
+      } catch (error) {
+        console.error("Mission Vision loading error:", error);
+      }
+    }
+
+    loadContent();
+  }, []);
+
   return (
     <section className="py-24 bg-gray-50">
       <div className="max-w-[1400px] mx-auto px-8">
@@ -34,9 +70,7 @@ export default function MissionVision() {
             </h3>
 
             <p className="mt-5 text-gray-600 leading-8">
-              To connect talented students and professionals with
-              trusted companies by providing internships, jobs,
-              career guidance and opportunities that help them grow.
+              {content.mission}
             </p>
 
           </div>
@@ -53,9 +87,7 @@ export default function MissionVision() {
             </h3>
 
             <p className="mt-5 text-gray-600 leading-8">
-              To become India's most trusted platform for internships,
-              jobs and career development by helping millions build
-              successful futures.
+              {content.vision}
             </p>
 
           </div>

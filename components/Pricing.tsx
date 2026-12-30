@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Zap } from "lucide-react";
 
@@ -19,7 +19,15 @@ type Plan = {
   price: string;
   save: string;
   badge: string;
+  description?: string;
   features: Feature[];
+};
+
+type CountryData = {
+  country: string;
+  flag: string;
+  description: string;
+  plans: Plan[];
 };
 
 const createFeatures = (country: string): Feature[][] => [
@@ -31,26 +39,22 @@ const createFeatures = (country: string): Feature[][] => [
     },
     {
       title: "Job Search & Applications",
-      description:
-        "We identify relevant openings and support applications for your target roles.",
+      description: "We identify relevant openings and support applications for your target roles.",
       orange: false,
     },
     {
       title: "LinkedIn Profile Optimization",
-      description:
-        "Optimize your profile to showcase your skills and attract recruiters.",
+      description: "Optimize your profile to showcase your skills and attract recruiters.",
       orange: false,
     },
     {
       title: "Resume Optimization",
-      description:
-        "Improve your resume to highlight relevant skills and experience.",
+      description: "Improve your resume to highlight relevant skills and experience.",
       orange: false,
     },
     {
       title: "Interview Preparation",
-      description:
-        "Get resources and guidance to prepare for upcoming interviews.",
+      description: "Get resources and guidance to prepare for upcoming interviews.",
       orange: false,
     },
   ],
@@ -67,39 +71,27 @@ const createFeatures = (country: string): Feature[][] => [
     },
     {
       title: "Cover Letter Support",
-      description:
-        "Personalized cover letter support for your applications.",
+      description: "Personalized cover letter support for your applications.",
       orange: false,
     },
     {
       title: "Recruiter Outreach",
-      description:
-        "Support with reaching out to relevant recruiters.",
+      description: "Support with reaching out to relevant recruiters.",
       orange: false,
     },
     {
       title: "Portfolio Website",
-      description:
-        "A personal website to showcase your projects, skills, and achievements.",
+      description: "A personal website to showcase your projects, skills, and achievements.",
       orange: false,
     },
   ],
 ];
 
-const pricingData: Record<
-  CountryKey,
-  {
-    country: string;
-    flag: string;
-    description: string;
-    plans: Plan[];
-  }
-> = {
+const defaultPricing: Record<CountryKey, CountryData> = {
   usa: {
     country: "United States",
     flag: "🇺🇸",
-    description:
-      "Choose the recruitment package that best matches your career goals in the United States.",
+    description: "Choose the recruitment package that best matches your career goals in the United States.",
     plans: [
       {
         title: "PROFESSIONAL",
@@ -119,12 +111,10 @@ const pricingData: Record<
       },
     ],
   },
-
   uk: {
     country: "United Kingdom",
     flag: "🇬🇧",
-    description:
-      "Choose the recruitment package that best matches your career goals in the United Kingdom.",
+    description: "Choose the recruitment package that best matches your career goals in the United Kingdom.",
     plans: [
       {
         title: "PROFESSIONAL",
@@ -144,12 +134,10 @@ const pricingData: Record<
       },
     ],
   },
-
   australia: {
     country: "Australia",
     flag: "🇦🇺",
-    description:
-      "Choose the recruitment package that best matches your career goals in Australia.",
+    description: "Choose the recruitment package that best matches your career goals in Australia.",
     plans: [
       {
         title: "PROFESSIONAL",
@@ -173,48 +161,122 @@ const pricingData: Record<
 
 const countries: {
   key: CountryKey;
-  flag: string;
   title: string;
   subtitle: string;
 }[] = [
   {
     key: "usa",
-    flag: "🇺🇸",
     title: "United States",
     subtitle: "USA Career Opportunities",
   },
   {
     key: "uk",
-    flag: "🇬🇧",
     title: "United Kingdom",
     subtitle: "UK Career Opportunities",
   },
   {
     key: "australia",
-    flag: "🇦🇺",
     title: "Australia",
     subtitle: "Australian Career Opportunities",
   },
 ];
 
+function normalizePlan(plan: any): Plan {
+  return {
+    title: String(plan?.title || ""),
+    oldPrice: String(plan?.oldPrice || ""),
+    price: String(plan?.price || ""),
+    save: String(plan?.save || ""),
+    badge: String(plan?.badge || ""),
+    description: String(plan?.description || ""),
+    features: Array.isArray(plan?.features)
+      ? plan.features.map((feature: any) =>
+          typeof feature === "string"
+            ? {
+                title: feature,
+                description: "",
+                orange: false,
+              }
+            : {
+                title: String(feature?.title || ""),
+                description: String(feature?.description || ""),
+                orange: Boolean(feature?.orange),
+              }
+        )
+      : [],
+  };
+}
+
 export default function Pricing() {
   const [selectedCountry, setSelectedCountry] =
     useState<CountryKey>("usa");
 
-  const current = pricingData[selectedCountry];
+  const [pricing, setPricing] =
+    useState<Record<CountryKey, CountryData>>(defaultPricing);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadPricing() {
+      try {
+        const response = await fetch("/api/website-content/public", {
+          cache: "no-store",
+        });
+
+        if (!response.ok) return;
+
+        const result = await response.json();
+
+        if (!result.success || !Array.isArray(result.content?.pricing)) {
+          return;
+        }
+
+        const savedPlans = result.content.pricing;
+        const updatedPricing = { ...defaultPricing };
+
+        (["usa", "uk", "australia"] as CountryKey[]).forEach(
+          (countryKey) => {
+            const countryPlans = savedPlans
+              .filter((plan: any) => plan.country === countryKey)
+              .map(normalizePlan)
+              .filter((plan: Plan) => plan.title && plan.price);
+
+            if (countryPlans.length > 0) {
+              updatedPricing[countryKey] = {
+                ...defaultPricing[countryKey],
+                plans: countryPlans,
+              };
+            }
+          }
+        );
+
+        if (active) {
+          setPricing(updatedPricing);
+        }
+      } catch (error) {
+        console.error("Pricing loading error:", error);
+      }
+    }
+
+    loadPricing();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const current = pricing[selectedCountry];
 
   return (
     <section
       id="plans"
       className="relative overflow-hidden bg-white py-24"
     >
-      {/* Background dots */}
       <div className="absolute right-0 top-10 h-72 w-72 opacity-20 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:18px_18px]" />
 
       <div className="absolute bottom-0 left-0 h-72 w-72 opacity-20 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:18px_18px]" />
 
       <div className="relative mx-auto max-w-6xl px-6">
-        {/* Heading */}
         <div className="mb-12 text-center">
           <span className="font-bold uppercase tracking-[3px] text-orange-500">
             Career Packages
@@ -230,19 +292,15 @@ export default function Pricing() {
           </p>
         </div>
 
-        {/* Country Selector */}
         <div className="mb-20 grid gap-5 md:grid-cols-3">
           {countries.map((country) => {
-            const isSelected =
-              selectedCountry === country.key;
+            const isSelected = selectedCountry === country.key;
 
             return (
               <button
                 key={country.key}
                 type="button"
-                onClick={() =>
-                  setSelectedCountry(country.key)
-                }
+                onClick={() => setSelectedCountry(country.key)}
                 className={`relative overflow-hidden rounded-2xl border p-6 text-left transition-all duration-300 ${
                   isSelected
                     ? "border-black bg-black text-white shadow-xl -translate-y-1"
@@ -251,7 +309,7 @@ export default function Pricing() {
               >
                 <div className="flex items-center gap-4">
                   <div className="text-4xl">
-                    {country.flag}
+                    {defaultPricing[country.key].flag}
                   </div>
 
                   <div>
@@ -261,9 +319,7 @@ export default function Pricing() {
 
                     <p
                       className={`mt-1 text-sm ${
-                        isSelected
-                          ? "text-gray-300"
-                          : "text-gray-500"
+                        isSelected ? "text-gray-300" : "text-gray-500"
                       }`}
                     >
                       {country.subtitle}
@@ -279,7 +335,6 @@ export default function Pricing() {
           })}
         </div>
 
-        {/* Selected Country */}
         <div className="mb-14 text-center">
           <div className="text-5xl">
             {current.flag}
@@ -294,54 +349,53 @@ export default function Pricing() {
           </p>
         </div>
 
-        {/* Pricing Cards */}
         <div className="grid items-start gap-10 lg:grid-cols-2">
-          {current.plans.map((plan) => (
+          {current.plans.map((plan, index) => (
             <div
-              key={plan.title}
+              key={`${plan.title}-${index}`}
               className="relative pt-8"
             >
-              {/* Black Top Tab */}
               <div className="absolute left-0 top-0 z-10">
                 <div className="relative bg-black px-7 py-3 text-sm font-bold text-white md:text-base">
                   {plan.title}
 
                   <div className="absolute right-[-18px] top-0 h-full w-[18px] bg-black" />
-
                   <div className="absolute bottom-0 right-[-32px] h-[7px] w-[32px] bg-black" />
-
                   <div className="absolute bottom-0 right-[-58px] h-4 w-4 bg-black" />
                 </div>
               </div>
 
-              {/* Card */}
               <div className="relative overflow-hidden rounded-[18px] border border-black bg-white shadow-sm">
                 <div className="h-1.5 bg-orange-500" />
 
                 <div className="p-7 md:p-9">
-                  {/* Badge */}
                   <div className="flex min-h-[32px] justify-end">
-                    <span
-                      className={`rounded-md px-4 py-2 text-xs font-bold text-white ${
-                        plan.badge === "MOST POPULAR"
-                          ? "bg-orange-500"
-                          : "bg-black"
-                      }`}
-                    >
-                      {plan.badge}
-                    </span>
+                    {plan.badge && (
+                      <span
+                        className={`rounded-md px-4 py-2 text-xs font-bold text-white ${
+                          plan.badge === "MOST POPULAR"
+                            ? "bg-orange-500"
+                            : "bg-black"
+                        }`}
+                      >
+                        {plan.badge}
+                      </span>
+                    )}
                   </div>
 
-                  {/* Price */}
                   <div className="mt-2">
                     <div className="flex items-center gap-3">
-                      <span className="text-sm text-gray-400 line-through md:text-base">
-                        {plan.oldPrice}
-                      </span>
+                      {plan.oldPrice && (
+                        <span className="text-sm text-gray-400 line-through md:text-base">
+                          {plan.oldPrice}
+                        </span>
+                      )}
 
-                      <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-600">
-                        {plan.save}
-                      </span>
+                      {plan.save && (
+                        <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-600">
+                          {plan.save}
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="mt-1 text-5xl font-extrabold text-black md:text-6xl">
@@ -351,7 +405,6 @@ export default function Pricing() {
 
                   <div className="mt-6 border-t border-gray-300" />
 
-                  {/* Features */}
                   <div className="mt-6 space-y-6">
                     {plan.features.map((feature, index) => (
                       <div
@@ -385,7 +438,6 @@ export default function Pricing() {
                     ))}
                   </div>
 
-                  {/* Button */}
                   <Link
                     href="/contact"
                     className="mt-9 block w-full rounded-lg bg-black py-4 text-center font-bold text-white transition-all duration-300 hover:bg-orange-500"
@@ -398,7 +450,6 @@ export default function Pricing() {
           ))}
         </div>
 
-        {/* Trust Strip */}
         <div className="mt-14 rounded-2xl bg-gray-100 px-6 py-7">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {[
